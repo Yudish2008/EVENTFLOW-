@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}Organizer Studio – EVENTFLOW{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block navbar_left_extra %}
+<button type="button" id="dash-sidebar-toggle" class="btn-icon mobile-menu-btn" aria-label="Toggle sidebar">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+{% endblock %}
+
+{% block content %}
+<div id="organizer-dashboard-root" class="dash-shell">
+  <!-- Organizer Sidebar (Part 4.2 - all 12 items) -->
+  <aside id="dash-sidebar" class="dash-sidebar" aria-label="Organizer navigation">
+    <div class="dash-sidebar-label">Organizer Studio</div>
+    <button type="button" class="dash-nav-btn is-active" data-dash-target="overview">Overview</button>
+    <button type="button" class="dash-nav-btn" data-dash-target="my-events">My Events</button>
+    <a href="{% url 'event_create' %}" class="dash-nav-btn">Create Event</a>
+    <button type="button" class="dash-nav-btn" data-dash-target="registrations">Registrations</button>
+    <button type="button" class="dash-nav-btn" data-dash-target="calendar">Scheduling Calendar</button>
+    <button type="button" class="dash-nav-btn" data-dash-target="waitlist">Waiting List</button>
+    <button type="button" class="dash-nav-btn" data-dash-target="checkin">QR Attendance</button>
+    <button type="button" class="dash-nav-btn" data-dash-target="announcements">Announcements</button>
+    <button type="button" class="dash-nav-btn" data-dash-target="analytics">Analytics</button>
+    <a href="{% url 'analytics_reports' %}" class="dash-nav-btn">Reports</a>
+    <button type="button" class="dash-nav-btn" data-dash-target="settings">Profile Settings</button>
+  </aside>
+
+  <div class="dash-main">
+    <div class="dash-header">
+      <div>
+        <span class="badge badge-info">Organizer Workspace</span>
+        <h1 class="heading-page" style="margin-top:4px;">Welcome back, {{ user.display_name }}</h1>
+        <p class="text-secondary" style="margin:0;">{{ user.organization|default:"EventFlow Organizer" }} · Live registration &amp; attendance control.</p>
+      </div>
+      <!-- Quick Actions -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="{% url 'event_create' %}" class="btn btn-primary btn-sm">+ Create New Event</a>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="window.EventFlow.switchDashboardSection('registrations')">Manage Registrations</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="window.EventFlow.switchDashboardSection('calendar')">Open Calendar</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="window.EventFlow.switchDashboardSection('checkin')">Scan QR Tickets</button>
+        <a href="/api/export/registrations/?format=xlsx" class="btn btn-secondary btn-sm">Download Reports</a>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section id="section-overview" class="dash-section is-active">
+      <div class="kpi-grid">
+        <div class="kpi-card" onclick="window.EventFlow.switchDashboardSection('my-events')">
+          <div class="kpi-top"><span class="text-muted">Created Events</span><span class="badge badge-accent">Total</span></div>
+          <div id="org-kpi-created" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card" onclick="window.EventFlow.switchDashboardSection('my-events')">
+          <div class="kpi-top"><span class="text-muted">Published Events</span><span class="badge badge-success">Live</span></div>
+          <div id="org-kpi-published" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card" onclick="window.EventFlow.switchDashboardSection('registrations')">
+          <div class="kpi-top"><span class="text-muted">Total Registrations</span><span class="badge badge-info">Active</span></div>
+          <div id="org-kpi-regs" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card" onclick="window.EventFlow.switchDashboardSection('my-events')">
+          <div class="kpi-top"><span class="text-muted">Available Seats</span><span class="badge badge-neutral">Open</span></div>
+          <div id="org-kpi-seats" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card" onclick="window.EventFlow.switchDashboardSection('checkin')">
+          <div class="kpi-top"><span class="text-muted">Total Attendance</span><span class="badge badge-success">Verified</span></div>
+          <div id="org-kpi-attended" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card" onclick="window.EventFlow.switchDashboardSection('my-events')">
+          <div class="kpi-top"><span class="text-muted">Pending Approvals</span><span class="badge badge-warning">Queue</span></div>
+          <div id="org-kpi-pending" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card" onclick="window.EventFlow.switchDashboardSection('waitlist')">
+          <div class="kpi-top"><span class="text-muted">Waitlist Participants</span><span class="badge badge-warning">Waitlist</span></div>
+          <div id="org-kpi-waitlist" class="kpi-value">0</div>
+        </div>
+      </div>
+
+      <div class="charts-grid-2">
+        <div class="chart-card">
+          <h3>Registration Growth</h3>
+          <div class="chart-canvas-wrap"><canvas id="org-chart-growth"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Event-Wise Performance</h3>
+          <div class="chart-canvas-wrap"><canvas id="org-chart-eventwise"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MY EVENTS -->
+    <section id="section-my-events" class="dash-section">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:12px;">
+          <h2 style="margin:0;">My Events</h2>
+          <div style="display:flex;gap:8px;">
+            <input id="org-events-search" class="form-control" style="max-width:240px;" placeholder="Search my events...">
+            <a href="{% url 'event_create' %}" class="btn btn-primary btn-sm">+ Create Event</a>
+          </div>
+        </div>
+        <div class="table-wrapper"><table id="org-events-table" class="ef-table"><thead></thead><tbody></tbody></table></div>
+        <div id="org-events-pagination" style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <!-- REGISTRATIONS & PARTICIPANTS -->
+    <section id="section-registrations" class="dash-section">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:12px;">
+          <h2 style="margin:0;">Participant Registrations</h2>
+          <div style="display:flex;gap:8px;">
+            <input id="org-regs-search" class="form-control" style="max-width:240px;" placeholder="Search code, name, event...">
+            <a href="/api/export/registrations/?format=csv" class="btn btn-secondary btn-sm">Export CSV</a>
+          </div>
+        </div>
+        <div class="table-wrapper"><table id="org-regs-table" class="ef-table"><thead></thead><tbody></tbody></table></div>
+        <div id="org-regs-pagination" style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <!-- EMBEDDED CALENDAR -->
+    <section id="section-calendar" class="dash-section">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h2 style="margin:0;">My Scheduling Calendar</h2>
+          <a href="{% url 'scheduling_calendar' %}" class="btn btn-secondary btn-sm">Open Full Calendar Workspace</a>
+        </div>
+        <div id="org-embedded-calendar"></div>
+      </div>
+    </section>
+
+    <!-- WAITING LIST -->
+    <section id="section-waitlist" class="dash-section">
+      <div class="card">
+        <h2>Waiting List Queue</h2>
+        <p class="text-muted">Waitlisted attendees are promoted automatically when a confirmed participant cancels.</p>
+        <div class="table-wrapper"><table id="org-waitlist-table" class="ef-table"><thead></thead><tbody></tbody></table></div>
+        <div id="org-waitlist-pagination" style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <!-- QR ATTENDANCE CHECK-IN -->
+    <section id="section-checkin" class="dash-section">
+      <div class="card" style="max-width:580px;">
+        <h2>QR Ticket Check-In</h2>
+        <p class="text-secondary">Enter a registration code (e.g. <code>EF-2026-XXXXXX</code>) or paste a scanned QR payload to mark attendance in real time.</p>
+        <form id="qr-checkin-form" style="display:flex;gap:10px;margin:16px 0;">
+          <input id="qr-checkin-input" class="form-control" placeholder="EF-2026-XXXXXX or EVENTFLOW|..." required>
+          <button type="submit" class="btn btn-primary">Verify &amp; Check In</button>
+        </form>
+        <div id="qr-checkin-result"></div>
+      </div>
+    </section>
+
+    <!-- ANNOUNCEMENTS -->
+    <section id="section-announcements" class="dash-section">
+      <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:20px;align-items:start;">
+        <form id="org-announcement-form" class="card">
+          <h3>Broadcast Announcement</h3>
+          <div class="form-group">
+            <label class="form-label" for="ann-event-id">Target Event</label>
+            <select id="ann-event-id" class="form-control" required>
+              {% for ev in my_events %}
+              <option value="{{ ev.id }}">{{ ev.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label" for="ann-title">Title</label><input id="ann-title" class="form-control" required placeholder="Room change or check-in reminder"></div>
+          <div class="form-group"><label class="form-label" for="ann-message">Message</label><textarea id="ann-message" rows="3" class="form-control" required></textarea></div>
+          <button type="submit" class="btn btn-primary btn-sm">Send Real-Time Broadcast</button>
+        </form>
+        <div>
+          <h3>Sent Announcements</h3>
+          <div id="org-announcements-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section id="section-analytics" class="dash-section">
+      <div class="card">
+        <h2>Performance Exports</h2>
+        <p>Export detailed participant rosters, check-in timestamps, and event capacities.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="/api/export/events/?format=xlsx" class="btn btn-secondary">Export Events (.xlsx)</a>
+          <a href="/api/export/registrations/?format=xlsx" class="btn btn-primary">Export Registrations (.xlsx)</a>
+          <a href="{% url 'analytics_reports' %}" class="btn btn-ghost">Open Full Analytics View &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE SETTINGS -->
+    <section id="section-settings" class="dash-section">
+      <form id="profile-settings-form" class="card" style="max-width:620px;">
+        <h2>Organizer Profile Settings</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group"><label class="form-label" for="prof-first-name">First Name</label><input id="prof-first-name" class="form-control" value="{{ user.first_name }}"></div>
+          <div class="form-group"><label class="form-label" for="prof-last-name">Last Name</label><input id="prof-last-name" class="form-control" value="{{ user.last_name }}"></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="prof-phone">Phone</label><input id="prof-phone" class="form-control" value="{{ user.phone }}"></div>
+        <div class="form-group"><label class="form-label" for="prof-org">Organization</label><input id="prof-org" class="form-control" value="{{ user.organization }}"></div>
+        <div class="form-group"><label class="form-label" for="prof-title">Job Title</label><input id="prof-title" class="form-control" value="{{ user.job_title }}"></div>
+        <div class="form-group"><label class="form-label" for="prof-bio">Bio</label><textarea id="prof-bio" rows="3" class="form-control">{{ user.bio }}</textarea></div>
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Explore Events – EVENTFLOW{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:var(--space-10);">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:var(--space-6);">
+      <div>
+        <span class="badge badge-accent">Live Catalog</span>
+        <h1 class="heading-page" style="margin-top:6px;">Discover Events</h1>
+        <p class="text-secondary" style="margin:0;">Search conferences, workshops, seminars, and live virtual labs in real time.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" class="btn btn-primary btn-sm" data-view-mode="grid" aria-label="Grid view">Grid</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-view-mode="list" aria-label="List view">List</button>
+      </div>
+    </div>
+
+    <!-- Search & Multi-Facet Filter Bar (Part 5) -->
+    <div class="card" style="margin-bottom:var(--space-6);">
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="discovery-search" class="form-control" value="{{ initial_query }}" placeholder="Search event name, keyword, organizer, or venue..." autocomplete="off">
+          <div id="search-suggestions" class="search-suggestions"></div>
+        </div>
+        <select id="filter-category" class="form-control" aria-label="Category filter">
+          <option value="all">All Categories</option>
+          {% for cat in categories %}
+          <option value="{{ cat.slug }}" {% if initial_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+        <input id="filter-location" class="form-control" placeholder="Filter by city or venue...">
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;align-items:center;">
+        <select id="filter-mode" class="form-control" aria-label="Mode filter">
+          <option value="">Online &amp; In-Person</option>
+          <option value="offline">In-Person Only</option>
+          <option value="online">Online Only</option>
+        </select>
+        <select id="filter-price" class="form-control" aria-label="Pricing filter">
+          <option value="">Free &amp; Paid</option>
+          <option value="free">Free Events</option>
+          <option value="paid">Paid Tickets</option>
+        </select>
+        <input id="filter-date-from" type="date" class="form-control" aria-label="From date">
+        <select id="filter-status" class="form-control" aria-label="Status filter">
+          <option value="all">Published &amp; Completed</option>
+          <option value="published">Upcoming / Active</option>
+          <option value="completed">Completed</option>
+        </select>
+        <select id="filter-sort" class="form-control" aria-label="Sort order">
+          <option value="soonest">Sort: Soonest</option>
+          <option value="popular">Sort: Most Popular</option>
+          <option value="newest">Sort: Newly Added</option>
+          <option value="title">Sort: A–Z</option>
+        </select>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border-subtle);">
+        <div style="display:flex;align-items:center;gap:16px;">
+          <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="filter-available">
+            <span>Only show events with available seats</span>
+          </label>
+          <span id="active-filter-count" class="badge badge-accent">0 active</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span id="discovery-results-summary" class="text-muted">Loading events...</span>
+          <button type="button" id="filter-clear-btn" class="btn btn-ghost btn-sm">Clear All</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="discovery-events-grid" class="events-grid"></div>
+    <div id="discovery-pagination" style="display:flex;justify-content:center;align-items:center;gap:12px;margin-top:var(--space-8);"></div>
+  </div>
+</section>
+{% endblock %}

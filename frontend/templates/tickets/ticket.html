@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}QR Pass {{ registration.registration_code }} – EVENTFLOW{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="ticket-sheet">
+      <div class="ticket-banner">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.1em;opacity:0.85;">EVENTFLOW VERIFIED PASS</div>
+            <h1 style="color:#fff;font-size:24px;margin:6px 0 0;">{{ event.title }}</h1>
+          </div>
+          <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;text-transform:uppercase;">{{ registration.status }}</span>
+        </div>
+      </div>
+
+      <div class="ticket-body">
+        <div style="display:grid;gap:12px;">
+          <div>
+            <div class="text-muted">Registration ID</div>
+            <div class="font-mono" style="font-size:20px;font-weight:800;">{{ registration.registration_code }}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <div class="text-muted">Participant</div>
+              <strong>{{ registration.full_name }}</strong>
+            </div>
+            <div>
+              <div class="text-muted">Organization</div>
+              <strong>{{ registration.organization|default:"Independent" }}</strong>
+            </div>
+            <div>
+              <div class="text-muted">Date &amp; Time</div>
+              <strong>{{ event.start_datetime|date:"M d, Y · g:i A" }}</strong>
+            </div>
+            <div>
+              <div class="text-muted">Location</div>
+              <strong>{{ event.location_label }}</strong>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+            <a href="{{ qr_data_uri }}" download="{{ registration.registration_code }}-qr.png" class="btn btn-primary btn-sm">Download QR Ticket</a>
+            <a href="{% url 'ticket_ics' registration.registration_code %}" class="btn btn-secondary btn-sm">Add to Calendar (.ics)</a>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="window.print()">Print Pass</button>
+          </div>
+        </div>
+
+        <div class="qr-frame">
+          <img src="{{ qr_data_uri }}" alt="QR Ticket for {{ registration.registration_code }}" style="width:180px;height:180px;margin:0 auto;">
+          <div style="color:#172033;font-size:11px;font-weight:700;margin-top:6px;" class="font-mono">{{ registration.registration_code }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,91 @@
+/* EVENTFLOW Responsive Adaptation (Part 14) */
+
+.mobile-menu-btn {
+  display: none;
+}
+
+.mobile-drawer {
+  display: none;
+  position: fixed;
+  inset: var(--navbar-height) 0 0 0;
+  z-index: var(--z-sidebar);
+  background: var(--bg-secondary);
+  padding: var(--space-6);
+  overflow-y: auto;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.mobile-drawer.is-open {
+  display: block;
+  animation: ef-page-fade 220ms var(--ease-out);
+}
+
+@media (max-width: 1180px) {
+  .events-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  .ef-nav-links {
+    display: none;
+  }
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+  .hero-grid,
+  .event-details-grid,
+  .charts-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .sticky-reg-panel {
+    position: static;
+  }
+  .dash-shell {
+    grid-template-columns: 1fr;
+  }
+  .dash-sidebar {
+    position: fixed;
+    left: 0;
+    top: var(--navbar-height);
+    width: 270px;
+    z-index: var(--z-sidebar);
+    transform: translateX(-105%);
+    box-shadow: var(--shadow-lg);
+  }
+  .dash-sidebar.is-mobile-open {
+    transform: translateX(0);
+  }
+  .dash-main {
+    padding: var(--space-5);
+  }
+}
+
+@media (max-width: 680px) {
+  .container {
+    padding: 0 var(--space-4);
+  }
+  .events-grid,
+  .kpi-grid,
+  .ticket-body {
+    grid-template-columns: 1fr;
+  }
+  .events-grid.is-list-view .event-card {
+    flex-direction: column;
+  }
+  .events-grid.is-list-view .event-card-banner {
+    width: 100%;
+    height: 158px;
+  }
+  .stepper {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ef-toast-stack {
+    left: var(--space-4);
+    right: var(--space-4);
+    bottom: var(--space-4);
+  }
+}

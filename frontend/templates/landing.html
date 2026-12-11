@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Section (Part 3.2) -->
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div>
+      <span class="badge badge-accent" style="margin-bottom:var(--space-4);">Real-Time Event Intelligence Platform</span>
+      <h1 class="hero-title" data-hero-title>Discover Events. Connect People. Create Experiences.</h1>
+      <p class="hero-subtitle" data-hero-subtitle>
+        Your complete digital platform for discovering, registering, organizing, and managing events effortlessly—with live seat telemetry, QR passes, and conflict-free scheduling.
+      </p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;" data-hero-cta>
+        <a href="{% url 'event_discovery' %}" class="btn btn-primary btn-lg">Explore Events</a>
+        <a href="{% if user.is_authenticated and user.is_organizer_role %}{% url 'event_create' %}{% else %}{% url 'register' %}?role=organizer{% endif %}" class="btn btn-secondary btn-lg">Organize an Event</a>
+      </div>
+    </div>
+
+    <!-- Animated Graphical SaaS Preview -->
+    <div class="hero-preview-card float-subtle" data-hero-preview>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="live-dot"></span>
+          <strong style="font-size:13px;">Live Platform Telemetry</strong>
+        </div>
+        <span class="badge badge-success">Active Channels</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+        <div style="padding:14px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-subtle);">
+          <div class="text-muted">Total Events</div>
+          <div id="hero-stat-events" style="font-size:26px;font-weight:800;font-family:var(--font-display);" data-countup="{{ stats.total_events }}">{{ stats.total_events }}</div>
+        </div>
+        <div style="padding:14px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-subtle);">
+          <div class="text-muted">Registrations</div>
+          <div id="hero-stat-regs" style="font-size:26px;font-weight:800;font-family:var(--font-display);" data-countup="{{ stats.registered_participants }}">{{ stats.registered_participants }}</div>
+        </div>
+      </div>
+      <div style="padding:14px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-subtle);">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px;">
+          <span>Intelligent Conflict Guard</span>
+          <span class="badge badge-accent">100% Validated</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:88%;"></div></div>
+        <div class="text-muted" style="margin-top:8px;">Venues, speakers &amp; organizer calendars synced in real time via WebSockets.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Live Platform Statistics (Part 3.3) -->
+<section style="padding:var(--space-8) 0;border-y:1px solid var(--border-subtle);background:var(--bg-secondary);">
+  <div class="container">
+    <div id="landing-stats-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--space-5);">
+      <div class="card" style="text-align:center;" data-reveal>
+        <div class="text-muted">Total Events</div>
+        <div id="stat-total-events" class="kpi-value" style="margin-top:6px;" data-countup="{{ stats.total_events }}">{{ stats.total_events }}</div>
+      </div>
+      <div class="card" style="text-align:center;" data-reveal>
+        <div class="text-muted">Registered Participants</div>
+        <div id="stat-reg-participants" class="kpi-value" style="margin-top:6px;" data-countup="{{ stats.registered_participants }}">{{ stats.registered_participants }}</div>
+      </div>
+      <div class="card" style="text-align:center;" data-reveal>
+        <div class="text-muted">Active Organizers</div>
+        <div id="stat-active-organizers" class="kpi-value" style="margin-top:6px;" data-countup="{{ stats.active_organizers }}">{{ stats.active_organizers }}</div>
+      </div>
+      <div class="card" style="text-align:center;" data-reveal>
+        <div class="text-muted">Completed Events</div>
+        <div id="stat-completed-events" class="kpi-value" style="margin-top:6px;" data-countup="{{ stats.completed_events }}">{{ stats.completed_events }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Events (Part 3.4) -->
+<section class="section">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:var(--space-8);" data-reveal>
+      <div>
+        <span class="badge badge-accent">Curated Experiences</span>
+        <h2 class="heading-section" style="margin-top:8px;">Featured Events</h2>
+      </div>
+      <a href="{% url 'event_discovery' %}" class="btn btn-secondary">View All Events &rarr;</a>
+    </div>
+
+    <div class="events-grid">
+      {% for ev in featured_events %}
+      <article class="event-card" data-event-id="{{ ev.id }}" data-reveal>
+        <div class="event-card-banner">
+          <div class="event-card-banner-bg banner-{{ ev.banner_theme }}"></div>
+          <div class="event-card-banner-top">
+            <span class="badge" style="background:rgba(11,16,32,0.68);color:#fff;">{{ ev.category.name }}</span>
+            <button type="button" class="fav-btn {% if ev.id in favorite_ids %}is-favorited{% endif %}" data-fav-event="{{ ev.id }}" aria-label="Favorite {{ ev.title }}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="{% if ev.id in favorite_ids %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+          </div>
+          <div style="position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge {% if ev.is_full %}badge-warning{% else %}badge-success{% endif %}">
+              {% if ev.is_full %}Waitlist Open{% else %}{{ ev.available_seats }} seats left{% endif %}
+            </span>
+            <span class="badge" style="background:rgba(11,16,32,0.68);color:#fff;">{% if ev.is_free %}Free{% else %}${{ ev.price|floatformat:0 }}{% endif %}</span>
+          </div>
+        </div>
+        <div class="event-card-body">
+          <a href="{% url 'event_details' ev.slug %}" class="event-card-title">{{ ev.title }}</a>
+          <div class="event-card-meta">
+            <div class="event-card-meta-row"><span>{{ ev.start_datetime|date:"M d, Y · g:i A" }}</span></div>
+            <div class="event-card-meta-row"><span>{{ ev.location_label }}</span></div>
+            <div class="event-card-meta-row"><span>By {{ ev.organizer.display_name }}</span></div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;">
+              <span class="text-secondary" data-seat-label="{{ ev.id }}">{{ ev.confirmed_count }} / {{ ev.capacity }} Registered</span>
+              <span style="font-weight:600;">{{ ev.fill_percentage }}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill {% if ev.is_full %}is-full{% endif %}" data-seat-bar="{{ ev.id }}" style="width:{{ ev.fill_percentage }}%;"></div>
+            </div>
+          </div>
+          <div class="event-card-footer">
+            <button type="button" class="btn btn-ghost btn-sm" data-quick-view="{{ ev.slug }}">Quick View</button>
+            <a href="{% url 'event_details' ev.slug %}" class="btn btn-primary btn-sm">{% if ev.is_full %}Join Waitlist{% else %}Register{% endif %}</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Popular Categories -->
+<section class="section" style="background:var(--bg-secondary);">
+  <div class="container">
+    <div style="text-align:center;max-width:600px;margin:0 auto var(--space-8);" data-reveal>
+      <span class="badge badge-info">Browse By Interest</span>
+      <h2 class="heading-section" style="margin-top:8px;">Popular Categories</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--space-4);">
+      {% for cat in categories %}
+      <a href="{% url 'event_discovery' %}?category={{ cat.slug }}" class="card" style="text-decoration:none;padding:var(--space-5);" data-reveal>
+        <div style="width:40px;height:40px;border-radius:10px;background:{{ cat.color }}22;color:{{ cat.color }};display:grid;place-items:center;font-weight:800;margin-bottom:12px;">
+          {{ cat.name|slice:":2"|upper }}
+        </div>
+        <h3 class="heading-card" style="margin-bottom:4px;">{{ cat.name }}</h3>
+        <div class="text-muted">{{ cat.event_count }} active event{{ cat.event_count|pluralize }}</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- How EVENTFLOW Works & Features (Part 3.5) -->
+<section id="features" class="section">
+  <div class="container">
+    <div style="text-align:center;max-width:640px;margin:0 auto var(--space-10);" data-reveal>
+      <span class="badge badge-accent">Platform Architecture</span>
+      <h2 class="heading-section" style="margin-top:8px;">Built for High-Scale Events &amp; Zero Double-Bookings</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--space-6);">
+      <div class="card" data-reveal>
+        <span class="badge badge-accent" style="margin-bottom:10px;">01 · Discover &amp; Register</span>
+        <h3>Multi-Step Verified Registration</h3>
+        <p>Atomic seat locking prevents overbooking while waitlisted attendees are promoted automatically when seats open.</p>
+      </div>
+      <div class="card" data-reveal>
+        <span class="badge badge-info" style="margin-bottom:10px;">02 · Intelligent Scheduling</span>
+        <h3>Automated Conflict Detection</h3>
+        <p>FullCalendar workspace cross-checks venues, speakers, and organizers on the backend and suggests open time slots.</p>
+      </div>
+      <div class="card" data-reveal>
+        <span class="badge badge-success" style="margin-bottom:10px;">03 · Real-Time Execution</span>
+        <h3>QR Passes &amp; Live WebSockets</h3>
+        <p>Instant QR check-ins, live capacity bars across browsers, and one-click CSV/Excel analytics exports.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Organizer & Participant Benefits + Testimonials -->
+<section id="about" class="section" style="background:var(--bg-secondary);">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--space-6);margin-bottom:var(--space-10);">
+      <div class="card" data-reveal>
+        <span class="badge badge-accent" style="margin-bottom:10px;">For Organizers</span>
+        <h3>Command Every Detail</h3>
+        <p>Publish events, verify venue availability, broadcast instant participant announcements, scan QR tickets, and export attendance spreadsheets.</p>
+      </div>
+      <div class="card" data-reveal>
+        <span class="badge badge-info" style="margin-bottom:10px;">For Participants</span>
+        <h3>Seamless Attendance</h3>
+        <p>Track countdowns, manage waiting-list positions, export `.ics` calendar invites, and access crisp QR passes on any device.</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--space-5);">
+      <div class="card" data-reveal>
+        <p>"EventFlow cut our check-in queues by 70% and prevented two overlapping speaker bookings before launch day."</p>
+        <strong>Elena Vance</strong> · <span class="text-muted">NexaTech Summit Group</span>
+      </div>
+      <div class="card" data-reveal>
+        <p>"Watching live registration counts update across our team dashboard without refreshing feels like modern SaaS magic."</p>
+        <strong>Marcus Reid</strong> · <span class="text-muted">Horizon Collective</span>
+      </div>
+      <div class="card" data-reveal>
+        <p>"The personal calendar, countdown cards, and instant QR pass make attending conferences completely frictionless."</p>
+        <strong>Aarav Sharma</strong> · <span class="text-muted">CloudLabs Engineering</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ & Contact Section -->
+<section id="faq" class="section">
+  <div class="container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--space-10);align-items:start;">
+    <div data-reveal>
+      <span class="badge badge-accent" style="margin-bottom:8px;">FAQ</span>
+      <h2 class="heading-section">Frequently Asked Questions</h2>
+      <div style="display:grid;gap:12px;margin-top:var(--space-5);">
+        <details class="card" style="padding:16px;" open>
+          <summary style="font-weight:700;cursor:pointer;">How does EventFlow prevent overbooking?</summary>
+          <p style="margin:10px 0 0;">All seat reservations execute inside atomic database transactions with server-side row locks—never trusting client-side counts.</p>
+        </details>
+        <details class="card" style="padding:16px;">
+          <summary style="font-weight:700;cursor:pointer;">What happens when a registered participant cancels?</summary>
+          <p style="margin:10px 0 0;">If a confirmed seat is released, the first person on the waiting list is automatically promoted and notified in real time.</p>
+        </details>
+        <details class="card" style="padding:16px;">
+          <summary style="font-weight:700;cursor:pointer;">How are scheduling conflicts handled?</summary>
+          <p style="margin:10px 0 0;">Every create and drag-and-drop reschedule request is validated on the server for venue, speaker, and organizer overlaps.</p>
+        </details>
+      </div>
+    </div>
+
+    <div id="contact" class="card" data-reveal>
+      <span class="badge badge-info" style="margin-bottom:8px;">Contact Team</span>
+      <h2 class="heading-section">Get in Touch</h2>
+      <form id="landing-contact-form" style="margin-top:var(--space-4);">
+        <div class="form-group">
+          <label class="form-label" for="contact-name">Your Name</label>
+          <input id="contact-name" class="form-control" required placeholder="Alex Morgan">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="contact-email">Email Address</label>
+          <input id="contact-email" type="email" class="form-control" required placeholder="alex@company.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="contact-message">Message</label>
+          <textarea id="contact-message" rows="4" class="form-control" required placeholder="Tell us about your upcoming event..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Send Message</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const cForm = document.getElementById("landing-contact-form");
+  if (cForm) {
+    cForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await window.EventFlow.apiFetch("/api/contact/", {
+          method: "POST",
+          body: {
+            name: document.getElementById("contact-name").value,
+            email: document.getElementById("contact-email").value,
+            message: document.getElementById("contact-message").value,
+          },
+        });
+        cForm.reset();
+        window.EventFlow.showToast("Message Sent", res.message, "success");
+      } catch (err) {
+        window.EventFlow.showToast("Error", err.message, "error");
+      }
+    });
+  }
+
+  // Refresh live platform stats when WebSocket receives an event update
+  document.addEventListener("eventflow:event_update", async () => {
+    try {
+      const s = await window.EventFlow.apiFetch("/api/stats/platform/");
+      window.EventFlow.animateCounter(document.getElementById("stat-total-events"), s.total_events, 500);
+      window.EventFlow.animateCounter(document.getElementById("stat-reg-participants"), s.registered_participants, 500);
+      window.EventFlow.animateCounter(document.getElementById("hero-stat-events"), s.total_events, 500);
+      window.EventFlow.animateCounter(document.getElementById("hero-stat-regs"), s.registered_participants, 500);
+    } catch (_) {}
+  });
+});
+</script>
+{% endblock %}

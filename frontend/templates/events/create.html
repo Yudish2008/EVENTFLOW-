@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}{% if edit_event %}Edit Event{% else %}Create Event{% endif %} – EVENTFLOW{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:var(--space-10);">
+  <div class="container" style="max-width:860px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-6);flex-wrap:wrap;gap:12px;">
+      <div>
+        <span class="badge badge-accent">Organizer Studio</span>
+        <h1 class="heading-page" style="margin-top:6px;">{% if edit_event %}Edit Event{% else %}Create New Event{% endif %}</h1>
+      </div>
+      <a href="{% url 'dashboard_redirect' %}" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+    </div>
+
+    <div id="event-conflict-banner" class="card" style="display:none;border-color:var(--status-error);background:var(--status-error-soft);margin-bottom:var(--space-5);"></div>
+
+    <form id="event-create-form" class="card" {% if edit_event %}data-edit-id="{{ edit_event.id }}"{% endif %}>
+      <div class="form-group">
+        <label class="form-label" for="ev-title">Event Title</label>
+        <input id="ev-title" class="form-control" required value="{{ edit_event.title|default:'' }}" placeholder="e.g. Distributed Cloud Engineering Summit">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="ev-summary">Short Summary</label>
+        <input id="ev-summary" class="form-control" value="{{ edit_event.summary|default:'' }}" placeholder="One-sentence highlight shown on discovery cards">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="ev-description">Full Description</label>
+        <textarea id="ev-description" rows="4" class="form-control" required>{{ edit_event.description|default:'' }}</textarea>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="form-group">
+          <label class="form-label" for="ev-category">Category</label>
+          <select id="ev-category" class="form-control" required>
+            {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if edit_event and edit_event.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ev-venue">Venue</label>
+          <select id="ev-venue" class="form-control">
+            <option value="">-- Select Venue --</option>
+            {% for v in venues %}
+            <option value="{{ v.id }}" {% if edit_event and edit_event.venue_id == v.id %}selected{% endif %}>{{ v.name }} ({{ v.city }} · {{ v.capacity }} cap)</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="form-group">
+          <label class="form-label" for="ev-start">Start Date &amp; Time</label>
+          <input id="ev-start" type="datetime-local" class="form-control" required value="{% if edit_event %}{{ edit_event.start_datetime|date:'Y-m-d\TH:i' }}{% endif %}">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ev-end">End Date &amp; Time</label>
+          <input id="ev-end" type="datetime-local" class="form-control" required value="{% if edit_event %}{{ edit_event.end_datetime|date:'Y-m-d\TH:i' }}{% endif %}">
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
+        <div class="form-group">
+          <label class="form-label" for="ev-capacity">Seat Capacity</label>
+          <input id="ev-capacity" type="number" min="1" class="form-control" required value="{{ edit_event.capacity|default:100 }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ev-price">Ticket Price ($)</label>
+          <input id="ev-price" type="number" step="0.01" min="0" class="form-control" value="{{ edit_event.price|default:0 }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ev-theme">Banner Theme</label>
+          <select id="ev-theme" class="form-control">
+            <option value="aurora" {% if edit_event.banner_theme == 'aurora' %}selected{% endif %}>Aurora Violet</option>
+            <option value="cyber" {% if edit_event.banner_theme == 'cyber' %}selected{% endif %}>Cobalt Pulse</option>
+            <option value="emerald" {% if edit_event.banner_theme == 'emerald' %}selected{% endif %}>Emerald Horizon</option>
+            <option value="sunset" {% if edit_event.banner_theme == 'sunset' %}selected{% endif %}>Amber Glow</option>
+            <option value="indigo" {% if edit_event.banner_theme == 'indigo' %}selected{% endif %}>Deep Indigo</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:16px;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+          <input type="checkbox" id="ev-free" {% if not edit_event or edit_event.is_free %}checked{% endif %}> Free Event
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+          <input type="checkbox" id="ev-online" {% if edit_event and edit_event.is_online %}checked{% endif %}> Online Virtual Event
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="ev-online-url">Online Stream URL (if virtual)</label>
+        <input id="ev-online-url" type="url" class="form-control" value="{{ edit_event.online_url|default:'' }}" placeholder="https://stream.eventflow.io/...">
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="form-group">
+          <label class="form-label" for="ev-speakers">Assign Speakers (Conflict Checked)</label>
+          <select id="ev-speakers" multiple class="form-control" style="min-height:90px;">
+            {% for sp in speakers %}
+            <option value="{{ sp.id }}">{{ sp.name }} ({{ sp.company }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ev-status">Publication Status</label>
+          <select id="ev-status" class="form-control">
+            <option value="published" {% if not edit_event or edit_event.status == 'published' %}selected{% endif %}>Published (Live)</option>
+            <option value="draft" {% if edit_event.status == 'draft' %}selected{% endif %}>Draft</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="form-group">
+          <label class="form-label" for="ev-eligibility">Eligibility Requirements</label>
+          <textarea id="ev-eligibility" rows="2" class="form-control">{{ edit_event.eligibility_requirements|default:'' }}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ev-rules">Event Rules</label>
+          <textarea id="ev-rules" rows="2" class="form-control">{{ edit_event.rules|default:'' }}</textarea>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:12px;">
+        <a href="{% url 'dashboard_redirect' %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" id="event-form-submit" class="btn btn-primary">{% if edit_event %}Save Changes{% else %}Validate &amp; Publish Event{% endif %}</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

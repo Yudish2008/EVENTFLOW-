@@ -1,0 +1,247 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ initial_theme|default:'dark' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}EVENTFLOW – Digital Event Registration & Intelligent Scheduling{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'icons/logo.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/themes.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Branded Initial Loader (Part 2.1) -->
+  <div id="ef-app-loader" class="ef-app-loader" role="status" aria-label="Loading EventFlow">
+    <div class="ef-loader-card">
+      <div class="ef-loader-logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M4 7h16M4 12h11M4 17h14"/>
+          <circle cx="19" cy="12" r="2" fill="#22C55E" stroke="none"/>
+        </svg>
+      </div>
+      <div class="ef-loader-brand">EVENTFLOW</div>
+      <div class="ef-loader-status">Initializing workspace...</div>
+      <div class="ef-loader-track"><div class="ef-loader-bar"></div></div>
+      <button type="button" class="btn btn-primary btn-sm" data-loader-retry style="display:none;margin-top:16px;">Retry Connection</button>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation Bar (Part 3.1) -->
+  <header id="ef-navbar" class="ef-navbar">
+    <div class="container ef-navbar-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        {% block navbar_left_extra %}{% endblock %}
+        <a href="{% url 'landing' %}" class="ef-brand">
+          <span class="ef-brand-mark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M4 7h16M4 12h11M4 17h14"/>
+            </svg>
+          </span>
+          <span>EVENTFLOW</span>
+        </a>
+      </div>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="ef-nav-links">
+          <li><a href="{% url 'landing' %}" class="ef-nav-link {% if request.path == '/' %}is-active{% endif %}">Home</a></li>
+          <li><a href="{% url 'event_discovery' %}" class="ef-nav-link {% if '/events/' in request.path and '/create/' not in request.path %}is-active{% endif %}">Explore Events</a></li>
+          <li class="dropdown">
+            <button type="button" class="ef-nav-link" style="background:none;border:none;cursor:pointer;" data-dropdown-toggle aria-expanded="false">
+              Categories
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="dropdown-menu is-left">
+              {% for cat in nav_categories %}
+              <a href="{% url 'event_discovery' %}?category={{ cat.slug }}" class="dropdown-item">
+                <span style="width:10px;height:10px;border-radius:50%;background:{{ cat.color }};"></span>
+                <span>{{ cat.name }}</span>
+              </a>
+              {% endfor %}
+            </div>
+          </li>
+          {% if user.is_authenticated %}
+          <li><a href="{% url 'scheduling_calendar' %}" class="ef-nav-link {% if '/scheduling/' in request.path %}is-active{% endif %}">Calendar</a></li>
+          {% endif %}
+          <li><a href="{% url 'landing' %}#about" class="ef-nav-link">About</a></li>
+          <li><a href="{% url 'landing' %}#contact" class="ef-nav-link">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="ef-nav-actions">
+        <span class="badge badge-neutral" data-ws-status title="Real-time WebSocket status" style="display:inline-flex;align-items:center;gap:6px;">
+          <span class="live-dot"></span>
+          <span data-ws-label style="font-size:11px;">Live Sync</span>
+        </span>
+
+        <button type="button" class="btn-icon" data-theme-toggle aria-label="Toggle color theme" title="Switch theme">
+          <svg data-icon-sun width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg data-icon-moon width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        {% if user.is_authenticated %}
+        <!-- Notification Center -->
+        <div class="dropdown">
+          <button type="button" class="btn-icon" data-dropdown-toggle data-notif-toggle aria-label="Notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="notif-badge" data-notif-badge style="display:{% if unread_notifications_count %}grid{% else %}none{% endif %};">{{ unread_notifications_count }}</span>
+          </button>
+          <div class="dropdown-menu notif-panel">
+            <div class="notif-header">
+              <strong style="font-size:14px;">Notifications</strong>
+              <button type="button" class="btn btn-ghost btn-sm" data-notif-mark-all>Mark all read</button>
+            </div>
+            <div style="display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid var(--border-subtle);overflow-x:auto;">
+              <button type="button" class="btn btn-ghost btn-sm is-active" data-notif-cat="all">All</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-notif-cat="registration">Registrations</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-notif-cat="schedule">Schedule</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-notif-cat="announcement">Updates</button>
+            </div>
+            <div class="notif-list" data-notif-list></div>
+          </div>
+        </div>
+
+        <!-- User Account Menu -->
+        <div class="dropdown">
+          <button type="button" class="btn btn-secondary btn-sm" data-dropdown-toggle>
+            <span style="width:22px;height:22px;border-radius:50%;background:{{ user.avatar_color }};color:#fff;font-size:11px;display:grid;place-items:center;font-weight:700;">{{ user.initials }}</span>
+            <span>{{ user.display_name }}</span>
+          </button>
+          <div class="dropdown-menu">
+            <div style="padding:8px 12px;border-bottom:1px solid var(--border-subtle);margin-bottom:4px;">
+              <div style="font-weight:700;font-size:13px;">{{ user.display_name }}</div>
+              <div class="text-muted" style="text-transform:capitalize;">{{ user.role }} Workspace</div>
+            </div>
+            <a href="{% url 'dashboard_redirect' %}" class="dropdown-item">Dashboard</a>
+            <a href="{% url 'scheduling_calendar' %}" class="dropdown-item">Scheduling Calendar</a>
+            {% if user.is_organizer_role or user.is_admin_role %}
+            <a href="{% url 'event_create' %}" class="dropdown-item">Create Event</a>
+            <a href="{% url 'analytics_reports' %}" class="dropdown-item">Analytics &amp; Reports</a>
+            {% endif %}
+            <form method="post" action="{% url 'logout' %}" style="margin:0;">
+              {% csrf_token %}
+              <button type="submit" class="dropdown-item" style="color:var(--status-error);">Sign Out</button>
+            </form>
+          </div>
+        </div>
+        {% else %}
+        <a href="{% url 'login' %}" class="btn btn-ghost btn-sm">Login</a>
+        <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Create Account</a>
+        {% endif %}
+
+        <button type="button" id="ef-mobile-menu-btn" class="btn-icon mobile-menu-btn" aria-label="Open menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="ef-mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation">
+    <div style="display:grid;gap:8px;">
+      <a href="{% url 'landing' %}" class="btn btn-ghost" style="justify-content:flex-start;">Home</a>
+      <a href="{% url 'event_discovery' %}" class="btn btn-ghost" style="justify-content:flex-start;">Explore Events</a>
+      {% if user.is_authenticated %}
+      <a href="{% url 'dashboard_redirect' %}" class="btn btn-primary" style="justify-content:flex-start;">My Dashboard</a>
+      <a href="{% url 'scheduling_calendar' %}" class="btn btn-ghost" style="justify-content:flex-start;">Scheduling Calendar</a>
+      {% else %}
+      <a href="{% url 'login' %}" class="btn btn-secondary">Login</a>
+      <a href="{% url 'register' %}" class="btn btn-primary">Create Account</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <main id="main-content" class="page-transition-in">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Shared Quick-View Modal -->
+  <div id="quick-view-modal" class="ef-modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="quick-view-title">
+    <div class="ef-modal">
+      <div class="ef-modal-header">
+        <h3 id="quick-view-title" style="margin:0;">Event Preview</h3>
+        <button type="button" class="btn-icon" data-modal-close aria-label="Close modal">&times;</button>
+      </div>
+      <div id="quick-view-body" class="ef-modal-body"></div>
+      <div class="ef-modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-modal-close>Close</button>
+        <a id="quick-view-link" href="#" class="btn btn-primary btn-sm">Open Event</a>
+      </div>
+    </div>
+  </div>
+
+  {% block footer %}
+  <footer style="border-top:1px solid var(--border-subtle);background:var(--bg-secondary);padding:var(--space-12) 0 var(--space-8);">
+    <div class="container">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--space-8);margin-bottom:var(--space-8);">
+        <div>
+          <div class="ef-brand" style="margin-bottom:var(--space-3);">
+            <span class="ef-brand-mark">EF</span>
+            <span>EVENTFLOW</span>
+          </div>
+          <p class="text-muted">Intelligent event registration, conflict-free scheduling, and real-time analytics for modern organizations.</p>
+        </div>
+        <div>
+          <h4 style="font-size:14px;margin-bottom:12px;">Platform</h4>
+          <div style="display:grid;gap:8px;font-size:13px;">
+            <a href="{% url 'event_discovery' %}">Explore Events</a>
+            <a href="{% url 'scheduling_calendar' %}">Scheduling Calendar</a>
+            <a href="{% url 'landing' %}#features">Features</a>
+            <a href="{% url 'landing' %}#faq">FAQ</a>
+          </div>
+        </div>
+        <div>
+          <h4 style="font-size:14px;margin-bottom:12px;">Workspaces</h4>
+          <div style="display:grid;gap:8px;font-size:13px;">
+            <a href="{% url 'login' %}">Organizer Studio</a>
+            <a href="{% url 'login' %}">Participant Hub</a>
+            <a href="{% url 'login' %}">Admin Command</a>
+          </div>
+        </div>
+        <div>
+          <h4 style="font-size:14px;margin-bottom:12px;">Accessibility &amp; Motion</h4>
+          <label class="switch-toggle" style="font-size:13px;color:var(--text-secondary);">
+            <input type="checkbox" id="footer-reduced-motion" class="sr-only" onchange="window.EventFlow.setReducedMotion(this.checked)">
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span>Reduced Motion</span>
+          </label>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--border-subtle);padding-top:var(--space-5);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--text-muted);">
+        <span>&copy; 2026 EVENTFLOW Platform. All rights reserved.</span>
+        <span>Built with Django, Channels, PostgreSQL &amp; Redis.</span>
+      </div>
+    </div>
+  </footer>
+  {% endblock %}
+
+  <script src="{% static 'vendor/gsap.min.js' %}"></script>
+  <script src="{% static 'vendor/ScrollTrigger.min.js' %}"></script>
+  <script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+  <script src="{% static 'vendor/fullcalendar.global.min.js' %}"></script>
+  <script src="{% static 'js/app.js' %}"></script>
+  <script src="{% static 'js/theme.js' %}"></script>
+  <script src="{% static 'js/navigation.js' %}"></script>
+  <script src="{% static 'js/animations.js' %}"></script>
+  <script src="{% static 'js/websocket.js' %}"></script>
+  <script src="{% static 'js/notifications.js' %}"></script>
+  <script src="{% static 'js/charts.js' %}"></script>
+  <script src="{% static 'js/tables.js' %}"></script>
+  <script src="{% static 'js/event-search.js' %}"></script>
+  <script src="{% static 'js/registration.js' %}"></script>
+  <script src="{% static 'js/calendar.js' %}"></script>
+  <script src="{% static 'js/dashboard.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

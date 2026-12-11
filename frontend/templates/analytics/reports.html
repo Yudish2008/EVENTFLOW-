@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Analytics &amp; Reports – EVENTFLOW{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:var(--space-8);">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:var(--space-6);">
+      <div>
+        <span class="badge badge-accent">Live Intelligence</span>
+        <h1 class="heading-page" style="margin-top:6px;">Analytics &amp; Exportable Reports</h1>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="/api/export/events/?format=csv" class="btn btn-secondary btn-sm">Export Events (CSV)</a>
+        <a href="/api/export/events/?format=xlsx" class="btn btn-secondary btn-sm">Export Events (Excel)</a>
+        <a href="/api/export/registrations/?format=csv" class="btn btn-primary btn-sm">Export Registrations (CSV)</a>
+        <a href="/api/export/registrations/?format=xlsx" class="btn btn-primary btn-sm">Export Registrations (Excel)</a>
+      </div>
+    </div>
+
+    <div class="charts-grid-2">
+      <div class="chart-card">
+        <h3>Registration Trend</h3>
+        <div class="chart-canvas-wrap"><canvas id="rep-chart-trend"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Event Capacity vs Attendance</h3>
+        <div class="chart-canvas-wrap"><canvas id="rep-chart-bars"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  try {
+    const endpoint = "{% if user.is_admin_role %}/api/dashboard/admin/data/{% else %}/api/dashboard/organizer/data/{% endif %}";
+    const data = await window.EventFlow.apiFetch(endpoint);
+    if (data.charts.registration_growth) {
+      window.EventFlow.renderChart("rep-chart-trend", (p) => ({
+        type: "line",
+        data: { labels: data.charts.registration_growth.labels, datasets: [{ label: "Registrations", data: data.charts.registration_growth.values, borderColor: p.primary, backgroundColor: "rgba(124,92,252,0.18)", fill: true, tension: 0.35 }] },
+        options: { scales: { x: { ticks: { color: p.text }, grid: { color: p.grid } }, y: { ticks: { color: p.text }, grid: { color: p.grid } } }, plugins: { legend: { labels: { color: p.text } } } }
+      }));
+    } else if (data.charts.user_growth) {
+      window.EventFlow.renderChart("rep-chart-trend", (p) => ({
+        type: "line",
+        data: { labels: data.charts.user_growth.labels, datasets: [{ label: "User Growth", data: data.charts.user_growth.values, borderColor: p.primary, backgroundColor: "rgba(124,92,252,0.18)", fill: true, tension: 0.35 }] },
+        options: { scales: { x: { ticks: { color: p.text }, grid: { color: p.grid } }, y: { ticks: { color: p.text }, grid: { color: p.grid } } }, plugins: { legend: { labels: { color: p.text } } } }
+      }));
+    }
+    const evData = data.charts.event_wise || [];
+    const attData = data.charts.attendance_analytics;
+    window.EventFlow.renderChart("rep-chart-bars", (p) => ({
+      type: "bar",
+      data: {
+        labels: evData.length ? evData.map((e) => e.title) : attData.labels,
+        datasets: [
+          { label: "Registered", data: evData.length ? evData.map((e) => e.confirmed) : attData.registered, backgroundColor: p.secondary, borderRadius: 6 },
+          { label: "Attended", data: evData.length ? evData.map((e) => e.attended) : attData.attended, backgroundColor: p.success, borderRadius: 6 },
+        ],
+      },
+      options: { scales: { x: { ticks: { color: p.text }, grid: { display: false } }, y: { ticks: { color: p.text }, grid: { color: p.grid } } }, plugins: { legend: { labels: { color: p.text } } } }
+    }));
+  } catch (_) {}
+});
+</script>
+{% endblock %}

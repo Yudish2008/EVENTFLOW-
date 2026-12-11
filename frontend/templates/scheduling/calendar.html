@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Scheduling Calendar – EVENTFLOW{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:var(--space-8);">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:var(--space-5);">
+      <div>
+        <span class="badge badge-accent">Intelligent Scheduling</span>
+        <h1 class="heading-page" style="margin-top:6px;">Event Scheduling Calendar</h1>
+        <p class="text-secondary" style="margin:0;">
+          {% if can_edit_schedule %}Drag, resize, or reschedule events—every change is validated for venue, speaker, and organizer conflicts.{% else %}View upcoming events and your personal schedule across Month, Week, Day, and List views.{% endif %}
+        </p>
+      </div>
+      {% if can_edit_schedule %}
+      <a href="{% url 'event_create' %}" class="btn btn-primary">+ Schedule New Event</a>
+      {% endif %}
+    </div>
+
+    <!-- Calendar Filters -->
+    <div class="card" style="margin-bottom:var(--space-5);padding:var(--space-4);">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;">
+        <select id="cal-filter-scope" class="form-control" aria-label="Calendar scope">
+          <option value="all">All Platform Events</option>
+          <option value="mine">My Schedule Only</option>
+        </select>
+        <select id="cal-filter-category" class="form-control" aria-label="Category filter">
+          <option value="all">All Categories</option>
+          {% for cat in categories %}
+          <option value="{{ cat.slug }}">{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+        <select id="cal-filter-venue" class="form-control" aria-label="Venue filter">
+          <option value="">All Venues</option>
+          {% for v in venues %}
+          <option value="{{ v.id }}">{{ v.name }}</option>
+          {% endfor %}
+        </select>
+        <input id="cal-filter-search" class="form-control" placeholder="Search calendar events...">
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="ef-fullcalendar" data-can-edit="{% if can_edit_schedule %}1{% else %}0{% endif %}" data-default-scope="all"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Calendar Event Details Modal -->
+<div id="calendar-event-modal" class="ef-modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cal-modal-title">
+  <div class="ef-modal">
+    <div class="ef-modal-header">
+      <h3 id="cal-modal-title" style="margin:0;">Event Details</h3>
+      <button type="button" class="btn-icon" data-modal-close aria-label="Close">&times;</button>
+    </div>
+    <div id="cal-modal-body" class="ef-modal-body"></div>
+    <div class="ef-modal-footer">
+      <button type="button" id="cal-modal-reschedule-btn" class="btn btn-secondary btn-sm" style="display:none;">Reschedule</button>
+      <a id="cal-modal-open-link" href="#" class="btn btn-primary btn-sm">Open Event Page</a>
+    </div>
+  </div>
+</div>
+
+<!-- Reschedule Modal -->
+<div id="reschedule-modal" class="ef-modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="resched-title">
+  <div class="ef-modal">
+    <div class="ef-modal-header">
+      <h3 id="resched-title" style="margin:0;">Reschedule Event</h3>
+      <button type="button" class="btn-icon" data-modal-close aria-label="Close">&times;</button>
+    </div>
+    <div class="ef-modal-body">
+      <input type="hidden" id="resched-event-id">
+      <div class="form-group">
+        <label class="form-label" for="resched-start">New Start Date &amp; Time</label>
+        <input id="resched-start" type="datetime-local" class="form-control">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="resched-end">New End Date &amp; Time</label>
+        <input id="resched-end" type="datetime-local" class="form-control">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="resched-venue">Venue</label>
+        <select id="resched-venue" class="form-control">
+          {% for v in venues %}
+          <option value="{{ v.id }}">{{ v.name }} ({{ v.city }})</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="ef-modal-footer">
+      <button type="button" class="btn btn-secondary btn-sm" data-modal-close>Cancel</button>
+      <button type="button" id="resched-save-btn" class="btn btn-primary btn-sm">Validate &amp; Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Conflict Warning Modal -->
+<div id="conflict-warning-modal" class="ef-modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="conflict-title">
+  <div class="ef-modal">
+    <div class="ef-modal-header">
+      <h3 id="conflict-title" style="margin:0;color:var(--status-error);">Scheduling Conflict Detected</h3>
+      <button type="button" class="btn-icon" data-modal-close aria-label="Close">&times;</button>
+    </div>
+    <div id="conflict-details-body" class="ef-modal-body"></div>
+    <div class="ef-modal-footer">
+      <button type="button" class="btn btn-secondary btn-sm" data-modal-close>Keep Original Time</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

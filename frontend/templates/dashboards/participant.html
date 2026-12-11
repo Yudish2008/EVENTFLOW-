@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}My Workspace – EVENTFLOW{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block navbar_left_extra %}
+<button type="button" id="dash-sidebar-toggle" class="btn-icon mobile-menu-btn" aria-label="Toggle sidebar">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+{% endblock %}
+
+{% block content %}
+<div id="participant-dashboard-root" class="dash-shell">
+  <!-- Participant Sidebar (Part 4.3) -->
+  <aside id="dash-sidebar" class="dash-sidebar" aria-label="Participant navigation">
+    <div class="dash-sidebar-label">My EventFlow</div>
+    <button type="button" class="dash-nav-btn is-active" data-dash-target="overview">My Overview</button>
+    <a href="{% url 'event_discovery' %}" class="dash-nav-btn">Discover Events</a>
+    <button type="button" class="dash-nav-btn" data-dash-target="registrations">My Registrations</button>
+    <button type="button" class="dash-nav-btn" data-dash-target="upcoming">Upcoming Events</button>
+    <button type="button" class="dash-nav-btn" data-dash-target="favorites">Saved Favorites</button>
+    <button type="button" class="dash-nav-btn" data-dash-target="calendar">My Calendar</button>
+    <button type="button" class="dash-nav-btn" data-dash-target="notifications">Notifications</button>
+    <button type="button" class="dash-nav-btn" data-dash-target="profile">Profile &amp; Settings</button>
+  </aside>
+
+  <div class="dash-main">
+    <div class="dash-header">
+      <div>
+        <span class="badge badge-accent">Participant Hub</span>
+        <h1 class="heading-page" style="margin-top:4px;">Welcome back, {{ user.display_name }}!</h1>
+        <p class="text-secondary" style="margin:0;">Track your upcoming passes, waiting-list spots, and personal schedule.</p>
+      </div>
+      <a href="{% url 'event_discovery' %}" class="btn btn-primary btn-sm">Explore More Events</a>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section id="section-overview" class="dash-section is-active">
+      <div class="kpi-grid">
+        <div class="kpi-card" onclick="window.EventFlow.switchDashboardSection('registrations')">
+          <div class="kpi-top"><span class="text-muted">Total Registrations</span><span class="badge badge-accent">Active</span></div>
+          <div id="part-kpi-total" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card" onclick="window.EventFlow.switchDashboardSection('upcoming')">
+          <div class="kpi-top"><span class="text-muted">Upcoming Events</span><span class="badge badge-info">Soon</span></div>
+          <div id="part-kpi-upcoming" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card" onclick="window.EventFlow.switchDashboardSection('registrations')">
+          <div class="kpi-top"><span class="text-muted">Attended Events</span><span class="badge badge-success">Verified</span></div>
+          <div id="part-kpi-attended" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card" onclick="window.EventFlow.switchDashboardSection('registrations')">
+          <div class="kpi-top"><span class="text-muted">Waiting List</span><span class="badge badge-warning">Queue</span></div>
+          <div id="part-kpi-waitlist" class="kpi-value">0</div>
+        </div>
+      </div>
+
+      <h2 class="heading-section" style="margin-bottom:14px;">Upcoming Event Passes</h2>
+      <div id="part-upcoming-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;"></div>
+    </section>
+
+    <!-- UPCOMING -->
+    <section id="section-upcoming" class="dash-section">
+      <h2>Upcoming Events</h2>
+      <p class="text-muted">Manage your upcoming registrations and access QR tickets anytime.</p>
+      <div class="card">
+        <p>Your upcoming events are displayed on the Overview tab with live countdowns and instant ticket access.</p>
+        <button type="button" class="btn btn-primary btn-sm" onclick="window.EventFlow.switchDashboardSection('overview')">View Upcoming Passes</button>
+      </div>
+    </section>
+
+    <!-- MY REGISTRATIONS & TICKETS -->
+    <section id="section-registrations" class="dash-section">
+      <div class="card">
+        <h2>My Registrations &amp; QR Tickets</h2>
+        <div class="table-wrapper">
+          <table class="ef-table">
+            <thead>
+              <tr><th>Ticket Code</th><th>Event</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="part-regs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAVED FAVORITES -->
+    <section id="section-favorites" class="dash-section">
+      <h2 style="margin-bottom:14px;">Saved Events</h2>
+      <div id="part-favorites-grid" class="events-grid"></div>
+    </section>
+
+    <!-- PERSONAL CALENDAR -->
+    <section id="section-calendar" class="dash-section">
+      <div class="card">
+        <h2 style="margin-bottom:14px;">My Personal Calendar</h2>
+        <div id="part-embedded-calendar"></div>
+      </div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <section id="section-notifications" class="dash-section">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h2 style="margin:0;">Notifications &amp; Announcements</h2>
+          <button type="button" class="btn btn-secondary btn-sm" data-notif-mark-all>Mark All Read</button>
+        </div>
+        <div data-notif-list></div>
+      </div>
+    </section>
+
+    <!-- PROFILE & SETTINGS -->
+    <section id="section-profile" class="dash-section">
+      <form id="profile-settings-form" class="card" style="max-width:620px;">
+        <h2>Profile &amp; Accessibility Settings</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group"><label class="form-label" for="prof-first-name">First Name</label><input id="prof-first-name" class="form-control" value="{{ user.first_name }}"></div>
+          <div class="form-group"><label class="form-label" for="prof-last-name">Last Name</label><input id="prof-last-name" class="form-control" value="{{ user.last_name }}"></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="prof-phone">Phone</label><input id="prof-phone" class="form-control" value="{{ user.phone }}"></div>
+        <div class="form-group"><label class="form-label" for="prof-org">Organization</label><input id="prof-org" class="form-control" value="{{ user.organization }}"></div>
+        <div class="form-group"><label class="form-label" for="prof-title">Job Title</label><input id="prof-title" class="form-control" value="{{ user.job_title }}"></div>
+        <div class="form-group"><label class="form-label" for="prof-bio">Bio</label><textarea id="prof-bio" rows="3" class="form-control">{{ user.bio }}</textarea></div>
+        <div style="margin-bottom:16px;">
+          <label class="switch-toggle" style="font-size:13px;">
+            <input type="checkbox" class="sr-only" onchange="window.EventFlow.setReducedMotion(this.checked)">
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span>Prefer Reduced Motion</span>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Profile</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

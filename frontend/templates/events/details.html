@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} – EVENTFLOW{% endblock %}
+
+{% block content %}
+<div data-live-event-id="{{ event.id }}">
+  <!-- Hero Banner -->
+  <section style="padding:var(--space-10) 0;border-bottom:1px solid var(--border-subtle);" class="banner-{{ event.banner_theme }}">
+    <div class="container">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <span class="badge" style="background:rgba(11,16,32,0.7);color:#fff;">{{ event.category.name }}</span>
+        <span class="badge {% if event.status == 'cancelled' %}badge-error{% elif event.is_full %}badge-warning{% else %}badge-success{% endif %}">
+          {% if event.status == 'cancelled' %}Cancelled{% elif event.is_full %}Waitlist Open{% else %}Open for Registration{% endif %}
+        </span>
+        <span class="badge" style="background:rgba(11,16,32,0.7);color:#fff;">
+          {% if event.is_online %}Online Event{% else %}In-Person{% endif %}
+        </span>
+      </div>
+      <h1 class="heading-page" style="color:#fff;max-width:860px;">{{ event.title }}</h1>
+      <p style="color:rgba(248,250,252,0.85);max-width:720px;font-size:1.05rem;">{{ event.summary }}</p>
+    </div>
+  </section>
+
+  <!-- Main Two-Column Details + Fixed Registration Rail (Part 6) -->
+  <section class="section" style="padding-top:var(--space-8);">
+    <div class="container event-details-grid">
+      <!-- Left Content -->
+      <div style="display:grid;gap:var(--space-6);">
+        <div class="card">
+          <h2>About This Event</h2>
+          <p style="white-space:pre-line;">{{ event.description }}</p>
+        </div>
+
+        {% if event.schedule_items %}
+        <div class="card">
+          <h2>Event Schedule</h2>
+          <div style="display:grid;gap:12px;margin-top:12px;">
+            {% for item in event.schedule_items %}
+            <div style="display:flex;gap:16px;padding:12px 14px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-subtle);">
+              <div class="font-mono" style="min-width:85px;font-weight:700;color:var(--accent-primary);font-size:13px;">{{ item.time }}</div>
+              <div>
+                <div style="font-weight:700;">{{ item.title }}</div>
+                <div class="text-muted">{{ item.speaker }} · {{ item.room }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if event.speakers.all %}
+        <div class="card">
+          <h2>Featured Speakers</h2>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:12px;">
+            {% for sp in event.speakers.all %}
+            <div style="padding:14px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-subtle);">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                <span style="width:38px;height:38px;border-radius:50%;background:var(--accent-primary);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;">{{ sp.initials }}</span>
+                <div>
+                  <div style="font-weight:700;font-size:14px;">{{ sp.name }}</div>
+                  <div class="text-muted">{{ sp.title }}{% if sp.company %}, {{ sp.company }}{% endif %}</div>
+                </div>
+              </div>
+              <p class="text-muted" style="margin:0;">{{ sp.bio }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="card">
+          <h2>Eligibility, Venue &amp; Rules</h2>
+          <div style="display:grid;gap:12px;font-size:14px;">
+            <div><strong>Venue:</strong> {{ event.location_label }}{% if event.venue and event.venue.address %} ({{ event.venue.address }}){% endif %}</div>
+            {% if event.eligibility_requirements %}
+            <div><strong>Eligibility:</strong> {{ event.eligibility_requirements }}</div>
+            {% endif %}
+            {% if event.rules %}
+            <div><strong>Event Rules:</strong> {{ event.rules }}</div>
+            {% endif %}
+            <div><strong>Organizer Contact:</strong> {{ event.contact_email|default:event.organizer.email }}</div>
+          </div>
+        </div>
+
+        {% if announcements %}
+        <div class="card">
+          <h2>Organizer Announcements</h2>
+          {% for ann in announcements %}
+          <div style="padding:12px;border-radius:10px;background:var(--bg-subtle);margin-top:10px;">
+            <div style="display:flex;justify-content:space-between;"><strong>{{ ann.title }}</strong><span class="text-muted">{{ ann.created_at|date:"M d, g:i A" }}</span></div>
+            <p style="margin:6px 0 0;font-size:13px;">{{ ann.message }}</p>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Right Sticky Registration Panel -->
+      <aside class="sticky-reg-panel">
+        <div class="card card-glass">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:24px;font-weight:800;font-family:var(--font-display);">
+              {% if event.is_free %}Free{% else %}${{ event.price|floatformat:2 }}{% endif %}
+            </span>
+            <span class="badge badge-info"><span class="live-dot" style="margin-right:4px;"></span> Live Seat Sync</span>
+          </div>
+
+          <div style="display:grid;gap:10px;font-size:13px;margin-bottom:18px;">
+            <div><strong>Starts:</strong> {{ event.start_datetime|date:"M d, Y · g:i A" }}</div>
+            <div><strong>Ends:</strong> {{ event.end_datetime|date:"M d, Y · g:i A" }}</div>
+            <div><strong>Deadline:</strong> {{ event.registration_deadline|date:"M d, Y · g:i A" }}</div>
+            <div><strong>Organizer:</strong> {{ event.organizer.display_name }}</div>
+          </div>
+
+          <div style="padding:14px;border-radius:12px;background:var(--bg-subtle);margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+              <span data-seat-label="{{ event.id }}">{{ event.confirmed_count }} / {{ event.capacity }} Registered</span>
+              <strong><span data-seat-avail="{{ event.id }}">{{ event.available_seats }}</span> left</strong>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill {% if event.is_full %}is-full{% endif %}" data-seat-bar="{{ event.id }}" style="width:{{ event.fill_percentage }}%;"></div>
+            </div>
+          </div>
+
+          <div id="event-rail-cta-area" style="display:grid;gap:10px;">
+            {% if user.is_authenticated %}
+              {% if user_registration %}
+                <a href="{% url 'ticket_view' user_registration.registration_code %}" class="btn btn-primary btn-lg" style="width:100%;">
+                  View Pass ({{ user_registration.registration_code }})
+                </a>
+                <a href="{% url 'ticket_ics' user_registration.registration_code %}" class="btn btn-secondary" style="width:100%;">Add to Calendar (.ics)</a>
+              {% elif event.status == 'cancelled' %}
+                <button type="button" class="btn btn-danger btn-lg" disabled style="width:100%;">Event Cancelled</button>
+              {% elif not event.is_registration_open %}
+                <button type="button" class="btn btn-secondary btn-lg" disabled style="width:100%;">Registration Closed</button>
+              {% else %}
+                <button type="button" id="open-reg-wizard-btn" class="btn btn-primary btn-lg" style="width:100%;" onclick="window.EventFlow.openModal('registration-modal')">
+                  {% if event.is_full %}Event Full · Join Waitlist{% else %}Register Now{% endif %}
+                </button>
+              {% endif %}
+            {% else %}
+              <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary btn-lg" style="width:100%;">Sign In to Register</a>
+            {% endif %}
+
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" data-fav-event="{{ event.id }}">
+                {% if is_favorited %}Saved{% else %}Save Event{% endif %}
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" data-share-url="{{ request.build_absolute_uri }}">Share</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<!-- Multi-Step Registration Modal (Part 6) -->
+{% if user.is_authenticated %}
+<div id="registration-modal" class="ef-modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="reg-modal-title">
+  <div class="ef-modal">
+    <div class="ef-modal-header">
+      <h3 id="reg-modal-title" style="margin:0;">Event Registration</h3>
+      <button type="button" class="btn-icon" data-modal-close aria-label="Close">&times;</button>
+    </div>
+    <div class="ef-modal-body" id="reg-wizard" data-event-id="{{ event.id }}" data-is-full="{% if event.is_full %}1{% else %}0{% endif %}">
+      <div class="stepper">
+        <div class="step-pill is-active" data-step-pill="1">1. Event</div>
+        <div class="step-pill" data-step-pill="2">2. Details</div>
+        <div class="step-pill" data-step-pill="3">3. Eligibility</div>
+        <div class="step-pill" data-step-pill="4">4. Review</div>
+        <div class="step-pill" data-step-pill="5">5. Submit</div>
+      </div>
+
+      <div id="reg-error-box" style="display:none;padding:10px 14px;border-radius:10px;background:var(--status-error-soft);color:var(--status-error);font-size:13px;margin-bottom:14px;"></div>
+
+      <div data-step-panel="1">
+        <h4>Step 1: Event Summary</h4>
+        <p><strong>{{ event.title }}</strong></p>
+        <div style="padding:12px;border-radius:10px;background:var(--bg-subtle);font-size:13px;display:grid;gap:6px;">
+          <div><strong>Date:</strong> {{ event.start_datetime|date:"M d, Y · g:i A" }}</div>
+          <div><strong>Location:</strong> {{ event.location_label }}</div>
+          <div><strong>Fee:</strong> {% if event.is_free %}Free{% else %}${{ event.price|floatformat:2 }}{% endif %}</div>
+        </div>
+      </div>
+
+      <div data-step-panel="2" style="display:none;">
+        <h4>Step 2: Participant Details</h4>
+        <div class="form-group">
+          <label class="form-label" for="reg-full-name">Full Name</label>
+          <input id="reg-full-name" class="form-control" value="{{ user.display_name }}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email</label>
+          <input id="reg-email" type="email" class="form-control" value="{{ user.email }}" required>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group">
+            <label class="form-label" for="reg-phone">Phone</label>
+            <input id="reg-phone" class="form-control" value="{{ user.phone }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-organization">Organization</label>
+            <input id="reg-organization" class="form-control" value="{{ user.organization }}">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-notes">Accessibility or Dietary Notes</label>
+          <input id="reg-notes" class="form-control" placeholder="Optional">
+        </div>
+      </div>
+
+      <div data-step-panel="3" style="display:none;">
+        <h4>Step 3: Eligibility Confirmation</h4>
+        <div style="padding:12px;border-radius:10px;background:var(--bg-subtle);font-size:13px;margin-bottom:14px;">
+          {{ event.eligibility_requirements|default:"Open to all registered EventFlow members following standard community conduct." }}
+        </div>
+        <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;">
+          <input type="checkbox" id="reg-eligibility" style="margin-top:3px;">
+          <span>I confirm that I meet the eligibility criteria and agree to the event rules.</span>
+        </label>
+      </div>
+
+      <div data-step-panel="4" style="display:none;">
+        <h4>Step 4: Review Your Registration</h4>
+        <div id="reg-review-summary" style="padding:14px;border-radius:10px;background:var(--bg-subtle);"></div>
+      </div>
+
+      <div data-step-panel="5" style="display:none;">
+        <h4>Step 5: Final Submission</h4>
+        <p class="text-secondary">Click below to lock your seat on the server and generate your verified QR pass.</p>
+      </div>
+
+      <div data-step-panel="6" style="display:none;">
+        <div id="reg-confirmation-view"></div>
+      </div>
+
+      <div id="reg-wizard-footer" style="display:flex;justify-content:space-between;margin-top:20px;padding-top:14px;border-top:1px solid var(--border-subtle);">
+        <button type="button" id="reg-prev-btn" class="btn btn-secondary btn-sm">Back</button>
+        <div style="margin-left:auto;display:flex;gap:8px;">
+          <button type="button" id="reg-next-btn" class="btn btn-primary btn-sm">Continue</button>
+          <button type="button" id="reg-submit-btn" class="btn btn-primary btn-sm" style="display:none;">Complete Registration</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
