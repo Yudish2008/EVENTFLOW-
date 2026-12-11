@@ -6,6 +6,7 @@ zero-config SQLite + InMemoryChannelLayer fallbacks for immediate local executio
 """
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -63,8 +64,22 @@ TEMPLATES = [
 WSGI_APPLICATION = "eventflow.wsgi.application"
 ASGI_APPLICATION = "eventflow.asgi.application"
 
-# Database configuration: PostgreSQL when POSTGRES_DB is set, otherwise SQLite
-if os.environ.get("POSTGRES_DB"):
+# Database configuration: DATABASE_URL or POSTGRES_DB for PostgreSQL, otherwise SQLite
+DATABASE_URL = os.environ.get("DATABASE_URL")
+if DATABASE_URL:
+    _db = urlparse(DATABASE_URL)
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": _db.path.lstrip("/"),
+            "USER": _db.username or "",
+            "PASSWORD": _db.password or "",
+            "HOST": _db.hostname or "127.0.0.1",
+            "PORT": str(_db.port or 5432),
+            "CONN_MAX_AGE": 60,
+        }
+    }
+elif os.environ.get("POSTGRES_DB"):
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
@@ -145,9 +160,15 @@ LOGOUT_REDIRECT_URL = "/"
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 CSRF_TRUSTED_ORIGINS = [
     "http://127.0.0.1:8000",
     "http://localhost:8000",
     "http://127.0.0.1:8080",
     "http://localhost:8080",
+    "https://*.up.railway.app",
+    "https://*.onrender.com",
+    "https://*.fly.dev",
 ]
+if os.environ.get("CSRF_TRUSTED_ORIGINS"):
+    CSRF_TRUSTED_ORIGINS += [o.strip() for o in os.environ["CSRF_TRUSTED_ORIGINS"].split(",") if o.strip()]
