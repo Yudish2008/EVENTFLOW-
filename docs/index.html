@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EVENTFLOW – Digital Event Registration &amp; Intelligent Scheduling</title>
+  <link rel="icon" type="image/svg+xml" href="./static/icons/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/variables.css">
+  <link rel="stylesheet" href="./static/css/themes.css">
+  <link rel="stylesheet" href="./static/css/base.css">
+  <link rel="stylesheet" href="./static/css/animations.css">
+  <link rel="stylesheet" href="./static/css/components.css">
+  <link rel="stylesheet" href="./static/css/dashboard.css">
+  <link rel="stylesheet" href="./static/css/responsive.css">
+</head>
+<body>
+  <div id="ef-app-loader" class="ef-app-loader" role="status" aria-label="Loading EventFlow">
+    <div class="ef-loader-card">
+      <div class="ef-loader-logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h11M4 17h14"/><circle cx="19" cy="12" r="2" fill="#22C55E" stroke="none"/></svg>
+      </div>
+      <div class="ef-loader-brand">EVENTFLOW</div>
+      <div class="ef-loader-status">Loading interactive preview...</div>
+      <div class="ef-loader-track"><div class="ef-loader-bar" style="width:100%;"></div></div>
+    </div>
+  </div>
+
+  <header id="ef-navbar" class="ef-navbar">
+    <div class="container ef-navbar-inner">
+      <a href="#top" class="ef-brand">
+        <span class="ef-brand-mark">EF</span>
+        <span>EVENTFLOW</span>
+      </a>
+      <nav aria-label="Primary Navigation">
+        <ul class="ef-nav-links">
+          <li><a href="#top" class="ef-nav-link is-active">Home</a></li>
+          <li><a href="#discover" class="ef-nav-link">Explore Events</a></li>
+          <li><a href="#analytics" class="ef-nav-link">Analytics</a></li>
+          <li><a href="#schedule" class="ef-nav-link">Calendar</a></li>
+          <li><a href="https://github.com/Yudish2008/EVENTFLOW-" target="_blank" rel="noopener" class="ef-nav-link">GitHub Repo</a></li>
+        </ul>
+      </nav>
+      <div class="ef-nav-actions">
+        <span class="badge badge-info" title="Static frontend preview on GitHub Pages">Static Pages Preview</span>
+        <button type="button" class="btn-icon" data-theme-toggle aria-label="Toggle color theme" title="Switch theme">
+          <svg data-icon-sun width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg data-icon-moon width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <a href="https://github.com/Yudish2008/EVENTFLOW-" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Run Full Django App</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="page-transition-in">
+    <!-- Static Preview Notice -->
+    <div style="background:var(--accent-primary-soft);border-bottom:1px solid var(--border-accent);padding:10px 0;font-size:13px;">
+      <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span><strong>GitHub Pages Preview:</strong> Interactive client-side showcase of EVENTFLOW. For live PostgreSQL, Redis, Django Channels WebSockets, and role dashboards, run the Django ASGI server from the repo.</span>
+        <a href="https://github.com/Yudish2008/EVENTFLOW-#quick-start" target="_blank" rel="noopener" style="font-weight:700;">Setup Guide &rarr;</a>
+      </div>
+    </div>
+
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div>
+          <span class="badge badge-accent" style="margin-bottom:var(--space-4);">Real-Time Event Intelligence Platform</span>
+          <h1 class="hero-title" data-hero-title>Discover Events. Connect People. Create Experiences.</h1>
+          <p class="hero-subtitle" data-hero-subtitle>
+            Your complete digital platform for discovering, registering, organizing, and managing events effortlessly—with live seat telemetry, QR passes, and conflict-free scheduling.
+          </p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;" data-hero-cta>
+            <a href="#discover" class="btn btn-primary btn-lg">Explore Events</a>
+            <a href="#schedule" class="btn btn-secondary btn-lg">View Schedule</a>
+          </div>
+        </div>
+
+        <div class="hero-preview-card float-subtle" data-hero-preview>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="live-dot"></span>
+              <strong style="font-size:13px;">Platform Telemetry Snapshot</strong>
+            </div>
+            <span class="badge badge-success">Interactive UI</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+            <div style="padding:14px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-subtle);">
+              <div class="text-muted">Total Events</div>
+              <div style="font-size:26px;font-weight:800;" data-countup="8">8</div>
+            </div>
+            <div style="padding:14px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-subtle);">
+              <div class="text-muted">Registrations</div>
+              <div style="font-size:26px;font-weight:800;" data-countup="456">456</div>
+            </div>
+          </div>
+          <div style="padding:14px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-subtle);">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px;">
+              <span>Intelligent Conflict Guard</span>
+              <span class="badge badge-accent">100% Validated</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:88%;"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="discover" class="section">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:var(--space-6);">
+          <div>
+            <span class="badge badge-accent">Interactive Catalog</span>
+            <h2 class="heading-section" style="margin-top:6px;">Discover &amp; Register for Events</h2>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:var(--space-6);">
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;">
+            <input id="demo-search" class="form-control" placeholder="Search event title, city, or organizer...">
+            <select id="demo-cat" class="form-control">
+              <option value="all">All Categories</option>
+              <option value="Conferences">Conferences</option>
+              <option value="Workshops">Workshops</option>
+              <option value="Technical">Technical</option>
+              <option value="Seminars">Seminars</option>
+              <option value="Cultural">Cultural</option>
+              <option value="Sports">Sports</option>
+            </select>
+            <select id="demo-mode" class="form-control">
+              <option value="all">Online &amp; In-Person</option>
+              <option value="offline">In-Person</option>
+              <option value="online">Online</option>
+            </select>
+          </div>
+        </div>
+        <div id="demo-events-grid" class="events-grid"></div>
+      </div>
+    </section>
+
+    <section id="analytics" class="section" style="background:var(--bg-secondary);">
+      <div class="container">
+        <span class="badge badge-info">Dashboard Charts</span>
+        <h2 class="heading-section" style="margin:6px 0 var(--space-6);">Real-Time Analytics Preview</h2>
+        <div class="charts-grid-2">
+          <div class="chart-card">
+            <h3>Registration Growth</h3>
+            <div class="chart-canvas-wrap"><canvas id="demo-chart-growth"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Category Distribution</h3>
+            <div class="chart-canvas-wrap"><canvas id="demo-chart-cats"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="schedule" class="section">
+      <div class="container">
+        <span class="badge badge-accent">FullCalendar.js</span>
+        <h2 class="heading-section" style="margin:6px 0 var(--space-6);">Interactive Event Calendar</h2>
+        <div class="card"><div id="demo-calendar"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="border-top:1px solid var(--border-subtle);background:var(--bg-secondary);padding:var(--space-8) 0;">
+    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--text-muted);">
+      <span>&copy; 2026 EVENTFLOW Platform</span>
+      <a href="https://github.com/Yudish2008/EVENTFLOW-" target="_blank" rel="noopener">github.com/Yudish2008/EVENTFLOW-</a>
+    </div>
+  </footer>
+
+  <!-- Quick View Modal -->
+  <div id="demo-qv-modal" class="ef-modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="ef-modal">
+      <div class="ef-modal-header">
+        <h3 id="demo-qv-title" style="margin:0;">Event Details</h3>
+        <button type="button" class="btn-icon" data-demo-close>&times;</button>
+      </div>
+      <div id="demo-qv-body" class="ef-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Demo Registration Modal -->
+  <div id="demo-reg-modal" class="ef-modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="ef-modal">
+      <div class="ef-modal-header">
+        <h3 style="margin:0;">Event Registration</h3>
+        <button type="button" class="btn-icon" data-demo-close>&times;</button>
+      </div>
+      <div class="ef-modal-body">
+        <div class="stepper" style="grid-template-columns:repeat(3,1fr);">
+          <div class="step-pill is-active" data-dpill="1">1. Event</div>
+          <div class="step-pill" data-dpill="2">2. Details</div>
+          <div class="step-pill" data-dpill="3">3. Confirm</div>
+        </div>
+        <div data-dstep="1">
+          <h4 id="demo-reg-event-name"></h4>
+          <p class="text-secondary">Interactive preview of the 5-step verified registration flow.</p>
+        </div>
+        <div data-dstep="2" style="display:none;">
+          <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" value="Aarav Sharma"></div>
+          <div class="form-group"><label class="form-label">Email</label><input class="form-control" value="aarav@cloudlabs.dev"></div>
+        </div>
+        <div data-dstep="3" style="display:none;">
+          <p>Ready to reserve your seat in this interactive preview?</p>
+        </div>
+        <div data-dstep="4" style="display:none;text-align:center;">
+          <div class="badge badge-success" style="margin-bottom:10px;">Confirmed</div>
+          <h3>Pass Issued</h3>
+          <p class="font-mono" id="dreg-code" style="font-size:18px;font-weight:800;"></p>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:16px;">
+          <button type="button" id="dreg-prev" class="btn btn-secondary btn-sm">Back</button>
+          <div style="margin-left:auto;display:flex;gap:8px;">
+            <button type="button" id="dreg-next" class="btn btn-primary btn-sm">Continue</button>
+            <button type="button" id="dreg-submit" class="btn btn-primary btn-sm" style="display:none;">Complete Registration</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./static/vendor/gsap.min.js"></script>
+  <script src="./static/vendor/ScrollTrigger.min.js"></script>
+  <script src="./static/vendor/chart.umd.min.js"></script>
+  <script src="./static/vendor/fullcalendar.global.min.js"></script>
+  <script>window.EventFlow = window.EventFlow || { escapeHtml: s => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])), apiFetch: async () => ({}) };</script>
+  <script src="./static/js/theme.js"></script>
+  <script src="./static/js/animations.js"></script>
+  <script src="./static/js/charts.js"></script>
+  <script src="./static/js/gh-pages-demo.js"></script>
+</body>
+</html>

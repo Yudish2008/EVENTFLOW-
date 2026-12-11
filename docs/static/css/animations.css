@@ -1,0 +1,207 @@
+/* EVENTFLOW Animation Engine Styles, Loaders, Skeletons & Reduced Motion */
+
+/* Branded Initial Application Loader */
+.ef-app-loader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loader);
+  background: radial-gradient(circle at 30% 25%, rgba(124, 92, 252, 0.16), transparent 55%),
+              radial-gradient(circle at 75% 70%, rgba(57, 151, 255, 0.12), transparent 50%),
+              var(--bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  transition: opacity 320ms var(--ease-out), visibility 320ms var(--ease-out);
+}
+
+.ef-app-loader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ef-loader-card {
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+  padding: var(--space-8);
+  border-radius: var(--radius-xl);
+  background: var(--bg-glass);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-lg);
+}
+
+.ef-loader-logo {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto var(--space-4);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  display: grid;
+  place-items: center;
+  color: #fff;
+  box-shadow: var(--shadow-glow);
+}
+
+.ef-loader-brand {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-bottom: var(--space-2);
+}
+
+.ef-loader-status {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-4);
+}
+
+.ef-loader-track {
+  width: 100%;
+  height: 6px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.ef-loader-bar {
+  width: 18%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+  transition: width 260ms var(--ease-out);
+}
+
+/* Skeleton Shimmers */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--skeleton-base);
+  border-radius: var(--radius-sm);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--skeleton-shine), transparent);
+  animation: ef-shimmer 1.4s infinite;
+}
+
+@keyframes ef-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Subtle Hero Ambient Float */
+@keyframes ef-float-slow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+.float-subtle {
+  animation: ef-float-slow 6s ease-in-out infinite;
+}
+
+/* Notification Bell Ring */
+@keyframes ef-bell-ring {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(14deg); }
+  40% { transform: rotate(-12deg); }
+  60% { transform: rotate(8deg); }
+  80% { transform: rotate(-6deg); }
+}
+
+.animate-bell {
+  animation: ef-bell-ring 520ms var(--ease-out);
+}
+
+/* Spinner */
+@keyframes ef-spin {
+  to { transform: rotate(360deg); }
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  display: inline-block;
+  animation: ef-spin 650ms linear infinite;
+}
+
+/* Live Status Dot */
+@keyframes ef-pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.25); }
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--status-success);
+  display: inline-block;
+  animation: ef-pulse-dot 2s ease-in-out infinite;
+}
+
+.live-dot.is-offline {
+  background: var(--status-warning);
+  animation: none;
+}
+
+/* Checkmark Draw Animation */
+@keyframes ef-check-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.success-pop {
+  animation: ef-check-pop 420ms var(--ease-out) forwards;
+}
+
+/* Page & View Transitions */
+.page-transition-in {
+  animation: ef-page-fade 320ms var(--ease-out);
+}
+
+@keyframes ef-page-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Reduced Motion Accessibility (Part 15) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+  }
+  .float-subtle { animation: none !important; }
+}
+
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 120ms !important;
+}
+
+[data-reduced-motion="true"] .float-subtle {
+  animation: none !important;
+}
